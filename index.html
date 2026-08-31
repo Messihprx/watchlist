@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WatchList - Organize seus animes e séries favoritos. Acompanhe progresso, favoritos e muito mais.">
+    <meta name="theme-color" content="#1a1a2e">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+    <title>WatchList - Seu Rastreador de Animes e Séries</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Abrir menu de navegação">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+    </button>
+    <div class="sidebar-drawer-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1 class="sidebar-logo">WatchList</h1>
+        </div>
+
+        <div class="sidebar-sections">
+        <div class="sidebar-section sidebar-home-section">
+            <nav class="sidebar-nav">
+                <button class="sidebar-item active" data-filter="home" aria-label="Página inicial">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                    </span>
+                    Início
+                </button>
+            </nav>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="20" rx="2"/>
+                    <path d="M7 2v20M17 2v20M2 12h20"/>
+                </svg>
+                Animes
+            </div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-item" data-category="anime" data-filter="search" aria-label="Buscar animes">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.35-4.35"/>
+                        </svg>
+                    </span>
+                    Buscar
+                    <span class="sidebar-item-count">🔍</span>
+                </button>
+                <button class="sidebar-item" data-category="anime" data-filter="all" aria-label="Ver todos os animes">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                    </span>
+                    Todos
+                    <span class="sidebar-item-count" id="anime-all-count">0</span>
+                </button>
+                <button class="sidebar-item" data-category="anime" data-filter="favoritos" aria-label="Ver animes favoritos">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                    </span>
+                    Favoritos
+                    <span class="sidebar-item-count" id="anime-favoritos-count">0</span>
+                </button>
+                <button class="sidebar-item" data-category="anime" data-filter="vistos" aria-label="Ver animes vistos">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </span>
+                    Vistos
+                    <span class="sidebar-item-count" id="anime-vistos-count">0</span>
+                </button>
+                <button class="sidebar-item" data-category="anime" data-filter="planos" aria-label="Ver planos de animes">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </span>
+                    Plano pra Ver
+                    <span class="sidebar-item-count" id="anime-planos-count">0</span>
+                </button>
+                <button class="sidebar-item" data-category="anime" data-filter="assistindo" aria-label="Ver animes assistindo">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                    </span>
+                    Assistindo
+                    <span class="sidebar-item-count" id="anime-assistindo-count">0</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="15" rx="2"/>
+                    <polyline points="17 2 12 7 7 2"/>
+                </svg>
+                Séries
+            </div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-item" data-category="series" data-filter="search" aria-label="Buscar séries">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.35-4.35"/>
+                        </svg>
+                    </span>
+                    Buscar
+                    <span class="sidebar-item-count">🔍</span>
+                </button>
+                <button class="sidebar-item" data-category="series" data-filter="all" aria-label="Ver todas as séries">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                    </span>
+                    Todos
+                    <span class="sidebar-item-count" id="series-all-count">0</span>
+                </button>
+                <button class="sidebar-item" data-category="series" data-filter="favoritos" aria-label="Ver séries favoritas">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                    </span>
+                    Favoritos
+                    <span class="sidebar-item-count" id="series-favoritos-count">0</span>
+                </button>
+                <button class="sidebar-item" data-category="series" data-filter="vistos" aria-label="Ver séries vistas">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </span>
+                    Vistos
+                    <span class="sidebar-item-count" id="series-vistos-count">0</span>
+                </button>
+                <button class="sidebar-item" data-category="series" data-filter="planos" aria-label="Ver planos de séries">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </span>
+                    Planos pra Ver
+                    <span class="sidebar-item-count" id="series-planos-count">0</span>
+                </button>
+                <button class="sidebar-item" data-category="series" data-filter="assistindo" aria-label="Ver séries assistindo">
+                    <span class="sidebar-item-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                    </span>
+                    Assistindo
+                    <span class="sidebar-item-count" id="series-assistindo-count">0</span>
+                </button>
+            </nav>
+        </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="logout-btn" id="logoutBtn" aria-label="Sair da conta">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Sair
+            </button>
+            <p id="userEmail" class="user-email"></p>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <section class="hero" id="hero">
+            <div class="hero-bg" id="heroBg"></div>
+            <div class="hero-banner" id="heroBannerA"></div>
+            <div class="hero-banner" id="heroBannerB"></div>
+            <div class="hero-content">
+                <h1 class="hero-title" id="heroTitle">WatchList</h1>
+                <p class="hero-subtitle" id="heroSubtitle">Rastree seus animes e séries favoritos</p>
+                <div class="search-wrapper" id="heroSearchWrapper">
+                    <label for="searchInput" class="sr-only">Buscar anime ou série</label>
+                    <input type="text" class="search-bar" id="searchInput" placeholder="Buscar anime ou série..." autocomplete="off" aria-label="Buscar anime ou série">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <main class="main-content">
+            <div class="content-header" id="contentHeader">
+                <h2 class="content-title" id="resultsTitle">
+                    <svg class="content-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    Todos os Animes
+                </h2>
+                <div id="sourceBadgeContainer"></div>
+            </div>
+            <div id="resultsContainer">
+                <div class="empty-state">
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <path d="M3 9h18M9 21V9"/>
+                    </svg>
+                    <h3>Seus animes aparecerão aqui</h3>
+                    <p>Clique na aba Buscar para encontrar novos animes</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-label="Detalhes do anime">
+        <div class="modal detail-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Detalhes do Anime</h3>
+                <button class="modal-close" id="detailModalClose" aria-label="Fechar modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="detail-modal-content" id="detailModalContent"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="statusModal" role="dialog" aria-modal="true" aria-label="Adicionar à lista">
+        <div class="modal detail-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Adicionar à lista</h3>
+                <button class="modal-close" id="modalClose" aria-label="Fechar modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-anime-info" id="modalAnimeInfo"></div>
+            <div class="modal-options">
+                <button class="modal-option" data-status="vistos">
+                    <span class="modal-option-icon" style="background: rgba(0, 217, 165, 0.15); color: #00d9a5;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </span>
+                    <span class="modal-option-text">
+                        <span class="modal-option-title">Vistos</span>
+                        <span class="modal-option-desc">Anime que você já assistiu</span>
+                    </span>
+                </button>
+                <button class="modal-option" data-status="planos">
+                    <span class="modal-option-icon" style="background: rgba(253, 203, 110, 0.15); color: #fdcb6e;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </span>
+                    <span class="modal-option-text">
+                        <span class="modal-option-title">Plano pra Ver</span>
+                        <span class="modal-option-desc">Anime que você quer assistir</span>
+                    </span>
+                </button>
+                <button class="modal-option" data-status="assistindo">
+                    <span class="modal-option-icon" style="background: rgba(116, 185, 255, 0.15); color: #74b9ff;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                    </span>
+                    <span class="modal-option-text">
+                        <span class="modal-option-title">Assistindo</span>
+                        <span class="modal-option-desc">Anime que você está assistindo</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
