@@ -1496,9 +1496,7 @@ function renderHome() {
             const p = item._progress;
             return p && p.episodes_watched > 0 && p.episodes_watched < (p.total_episodes || item.episodes || 0);
         }).sort((a, b) => {
-            const aDate = new Date(a._progress?.updated_at || 0);
-            const bDate = new Date(b._progress?.updated_at || 0);
-            return bDate - aDate;
+            return (b._listId || 0) - (a._listId || 0);
         }).slice(0, 6);
 
         if (continueWatching.length > 0) {
