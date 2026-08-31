@@ -1309,7 +1309,7 @@ function createCard(anime, showAddButton = false) {
                 </button>
                 <button class="priority-btn ${progress?.isPriority ? 'active' : ''}" aria-label="Prioridade" onclick="event.stopPropagation(); togglePriority('${anime.mal_id}')">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${progress?.isPriority ? '#fdcb6e' : 'none'}" stroke="#fdcb6e" stroke-width="2">
-                        <path d="M12 2 L15.09 8.26 L22 9.27 L17 14.14 L18.18 21.02 L12 17.77 L5.82 21.02 L7 14.14 L2 9.27 L8.91 8.26 Z"/>
+                        <path d="M12 19V5M5 12l7-7 7 7"/>
                     </svg>
                 </button>
             ` : ''}
@@ -1876,7 +1876,7 @@ function renderList(filterText = '') {
                 prioritySection.className = 'results-section priority-section';
                 prioritySection.innerHTML = `
                     <div class="results-section-header">
-                        <span class="results-section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L15.09 8.26 L22 9.27 L17 14.14 L18.18 21.02 L12 17.77 L5.82 21.02 L7 14.14 L2 9.27 L8.91 8.26 Z"/></svg></span>
+                        <span class="results-section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
                         <span class="results-section-title">Prioridades</span>
                         <span class="results-section-count">${priorityItems.length}</span>
                     </div>
