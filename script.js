@@ -795,6 +795,36 @@ function removeFromList() {
     });
 }
 
+function startWatching(anime) {
+    const listId = anime._listId;
+    if (!listId) return;
+
+    const progressToSave = {
+        episodesWatched: 0,
+        totalEpisodes: anime.episodes || 0,
+        currentSeason: 1,
+        totalSeasons: anime.seasons?.length || 1,
+        seasons: anime.seasons || null
+    };
+
+    getDb().then(db => {
+        return db.removeFromList(listId);
+    }).then(() => {
+        return getDb().then(db => db.addToList(anime, 'assistindo', progressToSave, currentCategory));
+    }).then(() => {
+        return getDb().then(db => db.getUserList());
+    }).then(data => {
+        watchlist = data;
+        updateCounts();
+        showToast('Começou a assistir!');
+        if (currentFilter !== 'search') renderList();
+        else renderHome();
+    }).catch(err => {
+        console.error('Error starting to watch:', err);
+        showToast('Erro ao mover item.', 'error');
+    });
+}
+
 function updateProgressSeason() {
     if (!selectedAnimeData) return;
 
@@ -1038,6 +1068,13 @@ function createCard(anime, showAddButton = false) {
     card.innerHTML = `
         <div class="poster-wrapper">
             ${statusDot ? `<div class="status-indicator">${statusDot}</div>` : ''}
+            ${status === 'planos' ? `
+                <button class="start-btn" aria-label="Começar a ver ${displayTitle}" onclick="event.stopPropagation(); startWatching(JSON.parse(this.closest('.media-card').querySelector('.info').dataset.raw))">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                </button>
+            ` : ''}
             ${(status === 'vistos' || status === 'assistindo' || progress?.isFavorite) ? `
                 <button class="favorite-btn ${progress?.isFavorite ? 'active' : ''}" data-mal="${anime.mal_id}" aria-label="Favoritar ${displayTitle}" onclick="event.stopPropagation(); handleFavoriteClick('${anime.mal_id}')">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${progress?.isFavorite ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
@@ -1052,7 +1089,7 @@ function createCard(anime, showAddButton = false) {
                 <path d="M12 5v14M5 12h14"/>
             </svg>
         </button>` : ''}
-        <div class="info">
+        <div class="info" data-raw='${JSON.stringify(anime).replace(/'/g, "&#39;")}'>
             <h3 class="title">${displayTitle}</h3>
             <div class="meta">
                 <span>${anime.type || 'Anime'}</span>
@@ -1942,6 +1979,7 @@ window.closeDetailModal = closeDetailModal;
 window.closeStatusModal = closeStatusModal;
 window.updateSeasonEpisodes = updateSeasonEpisodes;
 window.handleFavoriteClick = handleFavoriteClick;
+window.startWatching = startWatching;
 
 function handleFavoriteClick(malId) {
     const cat = watchlist[currentCategory];
