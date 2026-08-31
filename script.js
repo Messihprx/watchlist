@@ -244,7 +244,7 @@ const APIs = {
 };
 
 const API_ORDER = {
-    anime: ['jikan', 'kitsu'],
+    anime: ['kitsu', 'jikan'],
     series: ['tmdb', 'tvdb', 'omdb']
 };
 
