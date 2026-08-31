@@ -659,7 +659,7 @@ h1, h2, h3 {
 .media-card .priority-btn {
     position: absolute;
     top: 0.75rem;
-    right: 2.25rem;
+    right: 0.75rem;
     width: 28px;
     height: 28px;
     display: flex;
