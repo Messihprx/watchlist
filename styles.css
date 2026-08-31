@@ -1212,6 +1212,29 @@ h1, h2, h3 {
     transform: translateY(-1px);
 }
 
+.add-btn-fav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.5rem;
+    background: rgba(243, 156, 18, 0.1);
+    border: 1px solid rgba(243, 156, 18, 0.2);
+    border-radius: 12px;
+    color: #f39c12;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.add-btn-fav:hover {
+    background: rgba(243, 156, 18, 0.2);
+    transform: translateY(-1px);
+}
+
 .results-section {
     margin-bottom: 2.5rem;
 }
@@ -1539,7 +1562,12 @@ h1, h2, h3 {
 }
 
 .add-btn-danger:focus-visible {
-    outline: 2px solid #ef4444;
+    outline: 2px solid var(--primary-light);
+    outline-offset: 2px;
+}
+
+.add-btn-fav:focus-visible {
+    outline: 2px solid #f39c12;
     outline-offset: 2px;
 }
 

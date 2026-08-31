@@ -625,8 +625,15 @@ function renderDetailModal(anime) {
         `;
     } else if (status === 'assistindo') {
         const isComplete = progress && progress.episodesWatched >= progress.totalEpisodes;
+        const isFav = progress?.isFavorite;
         statusActionsHtml = `
             <div class="detail-section">
+                <button class="add-btn-fav" id="toggleFavBtn" style="${isFav ? 'background: rgba(243, 156, 18, 0.2); color: #f39c12; border-color: rgba(243, 156, 18, 0.3);' : ''}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    ${isFav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}
+                </button>
                 ${isComplete ? `
                 <button class="add-btn-primary" onclick="markAsVisto()" style="background: rgba(0, 217, 165, 0.9);">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -645,8 +652,15 @@ function renderDetailModal(anime) {
             </div>
         `;
     } else if (status === 'planos') {
+        const isFav = progress?.isFavorite;
         statusActionsHtml = `
             <div class="detail-section">
+                <button class="add-btn-fav" id="toggleFavBtn" style="${isFav ? 'background: rgba(243, 156, 18, 0.2); color: #f39c12; border-color: rgba(243, 156, 18, 0.3);' : ''}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    ${isFav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}
+                </button>
                 <button class="add-btn-primary" id="startWatchingBtn" style="background: rgba(0, 217, 165, 0.9);">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="5 3 19 12 5 21 5 3"/>
@@ -662,8 +676,15 @@ function renderDetailModal(anime) {
             </div>
         `;
     } else {
+        const isFav = progress?.isFavorite;
         statusActionsHtml = `
             <div class="detail-section">
+                <button class="add-btn-fav" id="toggleFavBtn" style="${isFav ? 'background: rgba(243, 156, 18, 0.2); color: #f39c12; border-color: rgba(243, 156, 18, 0.3);' : ''}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    ${isFav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}
+                </button>
                 <button class="add-btn-danger" onclick="removeFromList()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -706,6 +727,23 @@ function renderDetailModal(anime) {
     const startBtn = document.getElementById('startWatchingBtn');
     if (startBtn) {
         startBtn.addEventListener('click', () => startWatching(selectedAnimeData));
+    }
+
+    const favBtn = document.getElementById('toggleFavBtn');
+    if (favBtn) {
+        favBtn.addEventListener('click', () => {
+            toggleFavorite();
+            const isNow = selectedAnimeData?._progress?.is_favorite;
+            favBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="${isNow ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                ${isNow ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}
+            `;
+            favBtn.style.background = isNow ? 'rgba(243, 156, 18, 0.2)' : '';
+            favBtn.style.color = isNow ? '#f39c12' : '';
+            favBtn.style.borderColor = isNow ? 'rgba(243, 156, 18, 0.3)' : '';
+        });
     }
 }
 
