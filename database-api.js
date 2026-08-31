@@ -232,6 +232,36 @@ export async function updateFavoriteStatus(listId, isFavorite) {
     if (error) throw error;
 }
 
+export async function updatePriorityStatus(listId, isPriority, priorityOrder = 0) {
+    const user = getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    const client = await getSupabase();
+
+    const { data: item } = await client
+        .from('user_lists')
+        .select('progress')
+        .eq('id', listId)
+        .eq('user_id', user.id)
+        .single();
+
+    if (!item) throw new Error('Item not found');
+
+    const newProgress = {
+        ...item.progress,
+        is_priority: isPriority,
+        priority_order: isPriority ? priorityOrder : undefined
+    };
+
+    const { error } = await client
+        .from('user_lists')
+        .update({ progress: newProgress })
+        .eq('id', listId)
+        .eq('user_id', user.id);
+
+    if (error) throw error;
+}
+
 export async function updateListCategory(listId, newCategorySlug, progress = null) {
     const user = getUser();
     if (!user) throw new Error('Not authenticated');

@@ -929,6 +929,133 @@ function startWatching(anime) {
     });
 }
 
+function togglePriority(malId) {
+    const cat = watchlist[currentCategory];
+    if (!cat) return;
+
+    let item = null;
+    for (const listKey of ['vistos', 'planos', 'assistindo']) {
+        item = cat[listKey]?.find(a => a.mal_id?.toString() === malId?.toString());
+        if (item) break;
+    }
+    if (!item) return;
+
+    if (!item._progress) item._progress = {};
+    const newPriority = !item._progress.is_priority;
+    item._progress.is_priority = newPriority;
+
+    if (newPriority) {
+        const planos = cat.planos || [];
+        item._progress.priority_order = planos.filter(p => p._progress?.is_priority).length;
+    } else {
+        item._progress.priority_order = undefined;
+    }
+
+    getDb().then(db => {
+        return db.updatePriorityStatus(item._listId, newPriority, item._progress.priority_order || 0);
+    }).then(() => {
+        updateCounts();
+        showToast(newPriority ? 'Adicionado às prioridades!' : 'Removido das prioridades.');
+        renderList();
+    }).catch(err => {
+        console.error('Error toggling priority:', err);
+        renderList();
+    });
+}
+
+function savePriorityOrder() {
+    const cat = watchlist[currentCategory];
+    if (!cat) return;
+
+    const planos = cat.planos || [];
+    const priorityItems = planos.filter(p => p._progress?.is_priority);
+
+    const updates = priorityItems.map((item, index) => {
+        item._progress.priority_order = index;
+        return getDb().then(db => db.updatePriorityStatus(item._listId, true, index));
+    });
+
+    Promise.all(updates).catch(err => {
+        console.error('Error saving priority order:', err);
+    });
+}
+
+function setupPriorityDragAndDrop() {
+    const priorityGrid = document.querySelector('.priority-grid');
+    if (!priorityGrid) return;
+
+    let draggedCard = null;
+
+    priorityGrid.addEventListener('dragstart', (e) => {
+        draggedCard = e.target.closest('.media-card');
+        if (draggedCard) {
+            draggedCard.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+    });
+
+    priorityGrid.addEventListener('dragend', (e) => {
+        if (draggedCard) {
+            draggedCard.classList.remove('dragging');
+            draggedCard = null;
+        }
+        priorityGrid.querySelectorAll('.media-card').forEach(card => {
+            card.classList.remove('drag-over');
+        });
+    });
+
+    priorityGrid.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        const target = e.target.closest('.media-card');
+        if (target && target !== draggedCard) {
+            target.classList.add('drag-over');
+        }
+    });
+
+    priorityGrid.addEventListener('dragleave', (e) => {
+        const target = e.target.closest('.media-card');
+        if (target) {
+            target.classList.remove('drag-over');
+        }
+    });
+
+    priorityGrid.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const target = e.target.closest('.media-card');
+        if (target && target !== draggedCard && draggedCard) {
+            const cards = [...priorityGrid.querySelectorAll('.media-card')];
+            const draggedIndex = cards.indexOf(draggedCard);
+            const targetIndex = cards.indexOf(target);
+
+            if (draggedIndex < targetIndex) {
+                target.after(draggedCard);
+            } else {
+                target.before(draggedCard);
+            }
+
+            const newOrder = [...priorityGrid.querySelectorAll('.media-card')].map(card => {
+                const data = JSON.parse(card.querySelector('.info').dataset.raw);
+                return data.mal_id;
+            });
+
+            const cat = watchlist[currentCategory];
+            const planos = cat.planos || [];
+            newOrder.forEach((malId, index) => {
+                const item = planos.find(p => p.mal_id?.toString() === malId?.toString());
+                if (item && item._progress) {
+                    item._progress.priority_order = index;
+                }
+            });
+
+            savePriorityOrder();
+        }
+        priorityGrid.querySelectorAll('.media-card').forEach(card => {
+            card.classList.remove('drag-over');
+        });
+    });
+}
+
 function updateProgressSeason() {
     if (!selectedAnimeData) return;
 
@@ -1176,6 +1303,11 @@ function createCard(anime, showAddButton = false) {
                 <button class="start-btn" aria-label="Começar a ver ${displayTitle}" onclick="event.stopPropagation(); startWatching(JSON.parse(this.closest('.media-card').querySelector('.info').dataset.raw))">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                </button>
+                <button class="priority-btn ${progress?.isPriority ? 'active' : ''}" aria-label="Prioridade" onclick="event.stopPropagation(); togglePriority('${anime.mal_id}')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${progress?.isPriority ? '#fdcb6e' : 'none'}" stroke="#fdcb6e" stroke-width="2">
+                        <path d="M12 2 L15.09 8.26 L22 9.27 L17 14.14 L18.18 21.02 L12 17.77 L5.82 21.02 L7 14.14 L2 9.27 L8.91 8.26 Z"/>
                     </svg>
                 </button>
             ` : ''}
@@ -1733,10 +1865,56 @@ function renderList(filterText = '') {
             items.forEach(anime => grid.appendChild(createCard(anime, false)));
         });
 
-        const grid = document.createElement('div');
-        grid.className = 'results-grid';
-        items.forEach(anime => grid.appendChild(createCard(anime, false)));
-        container.appendChild(grid);
+        if (currentFilter === 'planos' && !filterText) {
+            const priorityItems = items.filter(a => a._progress?.is_priority);
+            const regularItems = items.filter(a => !a._progress?.is_priority);
+
+            if (priorityItems.length > 0) {
+                const prioritySection = document.createElement('div');
+                prioritySection.className = 'results-section priority-section';
+                prioritySection.innerHTML = `
+                    <div class="results-section-header">
+                        <span class="results-section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L15.09 8.26 L22 9.27 L17 14.14 L18.18 21.02 L12 17.77 L5.82 21.02 L7 14.14 L2 9.27 L8.91 8.26 Z"/></svg></span>
+                        <span class="results-section-title">Prioridades</span>
+                        <span class="results-section-count">${priorityItems.length}</span>
+                    </div>
+                    <div class="results-section-content">
+                        <div class="results-grid priority-grid" id="priorityGrid"></div>
+                    </div>
+                `;
+                const priorityGrid = prioritySection.querySelector('.priority-grid');
+                priorityItems.sort((a, b) => (a._progress?.priority_order || 0) - (b._progress?.priority_order || 0));
+                priorityItems.forEach(anime => {
+                    const card = createCard(anime, false);
+                    card.setAttribute('draggable', 'true');
+                    priorityGrid.appendChild(card);
+                });
+                container.appendChild(prioritySection);
+            }
+
+            const regularSection = document.createElement('div');
+            regularSection.className = 'results-section';
+            regularSection.innerHTML = `
+                <div class="results-section-header">
+                    <span class="results-section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+                    <span class="results-section-title">Plano pra Ver</span>
+                    <span class="results-section-count">${regularItems.length}</span>
+                </div>
+                <div class="results-section-content">
+                    <div class="results-grid"></div>
+                </div>
+            `;
+            const regularGrid = regularSection.querySelector('.results-grid');
+            regularItems.forEach(anime => regularGrid.appendChild(createCard(anime, false)));
+            container.appendChild(regularSection);
+
+            setupPriorityDragAndDrop();
+        } else {
+            const grid = document.createElement('div');
+            grid.className = 'results-grid';
+            items.forEach(anime => grid.appendChild(createCard(anime, false)));
+            container.appendChild(grid);
+        }
     } else {
         container.innerHTML = `
             <div class="empty-state">
@@ -2084,6 +2262,7 @@ window.closeStatusModal = closeStatusModal;
 window.updateSeasonEpisodes = updateSeasonEpisodes;
 window.handleFavoriteClick = handleFavoriteClick;
 window.startWatching = startWatching;
+window.togglePriority = togglePriority;
 
 function handleFavoriteClick(malId) {
     const cat = watchlist[currentCategory];
