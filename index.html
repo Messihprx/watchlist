@@ -248,6 +248,24 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-label="Confirmar ação">
+        <div class="modal confirm-modal">
+            <div class="confirm-modal-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <h3 class="confirm-modal-title" id="confirmModalTitle">Tem certeza?</h3>
+            <p class="confirm-modal-text" id="confirmModalText">Essa ação não pode ser desfeita.</p>
+            <div class="confirm-modal-actions">
+                <button class="confirm-modal-btn cancel" id="confirmModalCancel">Cancelar</button>
+                <button class="confirm-modal-btn danger" id="confirmModalOk">Remover</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="statusModal" role="dialog" aria-modal="true" aria-label="Adicionar à lista">
         <div class="modal detail-modal">
             <div class="modal-header">

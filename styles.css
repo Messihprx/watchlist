@@ -1770,6 +1770,76 @@ h1, h2, h3 {
     gap: 0;
 }
 
+.confirm-modal {
+    max-width: 360px;
+    text-align: center;
+    padding: 2rem 1.5rem 1.5rem;
+}
+
+.confirm-modal-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: #ef4444;
+}
+
+.confirm-modal-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+}
+
+.confirm-modal-text {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.confirm-modal-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+}
+
+.confirm-modal-btn {
+    flex: 1;
+    padding: 0.65rem 1.25rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.confirm-modal-btn.cancel {
+    background: rgba(108, 92, 231, 0.1);
+    color: var(--text-secondary);
+    border: 1px solid rgba(108, 92, 231, 0.15);
+}
+
+.confirm-modal-btn.cancel:hover {
+    background: rgba(108, 92, 231, 0.2);
+    color: var(--text-primary);
+}
+
+.confirm-modal-btn.danger {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.confirm-modal-btn.danger:hover {
+    background: rgba(239, 68, 68, 0.25);
+}
+
 .home-page {
     max-width: 1100px;
     padding: 0 0 2rem;

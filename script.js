@@ -339,6 +339,11 @@ const detailModalClose = document.getElementById('detailModalClose');
 const detailModalContent = document.getElementById('detailModalContent');
 const statusModal = document.getElementById('statusModal');
 const modalClose = document.getElementById('modalClose');
+const confirmModal = document.getElementById('confirmModal');
+const confirmModalTitle = document.getElementById('confirmModalTitle');
+const confirmModalText = document.getElementById('confirmModalText');
+const confirmModalCancel = document.getElementById('confirmModalCancel');
+const confirmModalOk = document.getElementById('confirmModalOk');
 const modalAnimeInfo = document.getElementById('modalAnimeInfo');
 
 function getFavoritesCount(cat) {
@@ -771,27 +776,65 @@ function confirmAddToList(status) {
     addToList(status, progress);
 }
 
+function showConfirmModal(title, text, okText = 'Remover') {
+    return new Promise(resolve => {
+        confirmModalTitle.textContent = title;
+        confirmModalText.textContent = text;
+        confirmModalOk.textContent = okText;
+        confirmModal.classList.add('active');
+
+        const onOk = () => {
+            cleanup();
+            resolve(true);
+        };
+        const onCancel = () => {
+            cleanup();
+            resolve(false);
+        };
+        const onOverlay = (e) => {
+            if (e.target === confirmModal) onCancel();
+        };
+        const onKey = (e) => {
+            if (e.key === 'Escape') onCancel();
+        };
+        const cleanup = () => {
+            confirmModal.classList.remove('active');
+            confirmModalOk.removeEventListener('click', onOk);
+            confirmModalCancel.removeEventListener('click', onCancel);
+            confirmModal.removeEventListener('click', onOverlay);
+            document.removeEventListener('keydown', onKey);
+        };
+
+        confirmModalOk.addEventListener('click', onOk);
+        confirmModalCancel.addEventListener('click', onCancel);
+        confirmModal.addEventListener('click', onOverlay);
+        document.addEventListener('keydown', onKey);
+    });
+}
+
 function removeFromList() {
     if (!selectedAnimeData) return;
 
     const listId = selectedAnimeData._listId;
     if (!listId) return;
 
-    if (!confirm('Tem certeza que deseja remover este item da lista?')) return;
+    showConfirmModal('Remover da lista?', 'Tem certeza que deseja remover este item?').then(confirmed => {
+        if (!confirmed) return;
 
-    getDb().then(db => {
-        return db.removeFromList(listId);
-    }).then(() => {
-        return getDb().then(db => db.getUserList());
-    }).then(data => {
-        watchlist = data;
-        updateCounts();
-        closeDetailModal();
-        renderList();
-        showToast('Removido da lista.');
-    }).catch(err => {
-        console.error('Error removing:', err);
-        showToast('Erro ao remover item.', 'error');
+        getDb().then(db => {
+            return db.removeFromList(listId);
+        }).then(() => {
+            return getDb().then(db => db.getUserList());
+        }).then(data => {
+            watchlist = data;
+            updateCounts();
+            closeDetailModal();
+            renderList();
+            showToast('Removido da lista.');
+        }).catch(err => {
+            console.error('Error removing:', err);
+            showToast('Erro ao remover item.', 'error');
+        });
     });
 }
 
