@@ -647,7 +647,7 @@ function renderDetailModal(anime) {
     } else if (status === 'planos') {
         statusActionsHtml = `
             <div class="detail-section">
-                <button class="add-btn-primary" onclick="startWatching(selectedAnime)" style="background: rgba(0, 217, 165, 0.9);">
+                <button class="add-btn-primary" id="startWatchingBtn" style="background: rgba(0, 217, 165, 0.9);">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="5 3 19 12 5 21 5 3"/>
                     </svg>
@@ -702,6 +702,11 @@ function renderDetailModal(anime) {
     `;
     
     selectedAnimeData = anime;
+
+    const startBtn = document.getElementById('startWatchingBtn');
+    if (startBtn) {
+        startBtn.addEventListener('click', () => startWatching(selectedAnimeData));
+    }
 }
 
 function openDetailModal(anime) {
