@@ -398,7 +398,9 @@ function getProgress(anime) {
             currentSeason: anime._progress.current_season || 1,
             totalSeasons: anime._progress.total_seasons || 1,
             seasons: anime._progress.seasons || anime.seasons || null,
-            isFavorite: anime._progress.is_favorite === true
+            isFavorite: anime._progress.is_favorite === true,
+            isPriority: anime._progress.is_priority === true,
+            priorityOrder: anime._progress.priority_order
         };
     }
     const id = anime.mal_id?.toString();
