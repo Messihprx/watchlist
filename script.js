@@ -655,17 +655,17 @@ function renderDetailModal(anime) {
         const isFav = progress?.isFavorite;
         statusActionsHtml = `
             <div class="detail-section">
-                <button class="add-btn-fav" id="toggleFavBtn" style="${isFav ? 'background: rgba(243, 156, 18, 0.2); color: #f39c12; border-color: rgba(243, 156, 18, 0.3);' : ''}">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                    </svg>
-                    ${isFav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}
-                </button>
                 <button class="add-btn-primary" id="startWatchingBtn" style="background: rgba(0, 217, 165, 0.9);">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="5 3 19 12 5 21 5 3"/>
                     </svg>
                     Começar a assistir
+                </button>
+                <button class="add-btn-fav" id="toggleFavBtn" style="${isFav ? 'background: rgba(243, 156, 18, 0.2); color: #f39c12; border-color: rgba(243, 156, 18, 0.3);' : ''}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    ${isFav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}
                 </button>
                 <button class="add-btn-danger" onclick="removeFromList()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

@@ -1181,34 +1181,11 @@ h1, h2, h3 {
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
+    width: 100%;
 }
 
 .add-btn-primary:hover {
     background: #5b4cdb;
-    transform: translateY(-1px);
-}
-
-.add-btn-danger {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.85rem 1.5rem;
-    background: rgba(239, 68, 68, 0.15);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    border-radius: 12px;
-    color: #ef4444;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    width: 100%;
-    margin-top: 0.5rem;
-}
-
-.add-btn-danger:hover {
-    background: rgba(239, 68, 68, 0.25);
     transform: translateY(-1px);
 }
 
@@ -1228,10 +1205,35 @@ h1, h2, h3 {
     cursor: pointer;
     transition: all 0.2s ease;
     width: 100%;
+    margin-top: 0.625rem;
 }
 
 .add-btn-fav:hover {
     background: rgba(243, 156, 18, 0.2);
+    transform: translateY(-1px);
+}
+
+.add-btn-danger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.5rem;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 12px;
+    color: #ef4444;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    margin-top: 0.625rem;
+}
+
+.add-btn-danger:hover {
+    background: rgba(239, 68, 68, 0.25);
     transform: translateY(-1px);
 }
 
