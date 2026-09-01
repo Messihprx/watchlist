@@ -729,6 +729,18 @@ h1, h2, h3 {
 .media-card .status-dot.planos { background: var(--warning); }
 .media-card .status-dot.assistindo { background: var(--info); }
 
+.media-card .rewatch-badge {
+    padding: 0.2rem 0.5rem;
+    background: #fdcb6e;
+    color: #1a1a2e;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    box-shadow: 0 2px 6px rgba(253, 203, 110, 0.5);
+}
+
 .media-card .info {
     padding: 0.9rem;
 }

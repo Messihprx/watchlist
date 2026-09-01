@@ -345,6 +345,7 @@ const confirmModalText = document.getElementById('confirmModalText');
 const confirmModalCancel = document.getElementById('confirmModalCancel');
 const confirmModalOk = document.getElementById('confirmModalOk');
 const modalAnimeInfo = document.getElementById('modalAnimeInfo');
+const rewatchModal = document.getElementById('rewatchModal');
 
 function getFavoritesCount(cat) {
     const allItems = [
@@ -400,7 +401,8 @@ function getProgress(anime) {
             seasons: anime._progress.seasons || anime.seasons || null,
             isFavorite: anime._progress.is_favorite === true,
             isPriority: anime._progress.is_priority === true,
-            priorityOrder: anime._progress.priority_order
+            priorityOrder: anime._progress.priority_order,
+            watchCount: anime._progress.watch_count || 1
         };
     }
     const id = anime.mal_id?.toString();
@@ -679,8 +681,27 @@ function renderDetailModal(anime) {
         `;
     } else {
         const isFav = progress?.isFavorite;
+        const isVistos = status === 'vistos';
+        const watchCount = progress?.watchCount || 1;
         statusActionsHtml = `
             <div class="detail-section">
+                ${isVistos ? `
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                    <button class="add-btn-primary" onclick="openRewatchModal()" style="background: rgba(253, 203, 110, 0.9); flex: 1;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 4v6h6"/>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                        </svg>
+                        Rever Anime
+                    </button>
+                </div>
+                ${watchCount > 1 ? `
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; padding: 0.5rem 0.75rem; background: rgba(253, 203, 110, 0.1); border-radius: 8px; border: 1px solid rgba(253, 203, 110, 0.2);">
+                    <span style="color: var(--text-secondary); font-size: 0.85rem;">Assistido <strong style="color: #fdcb6e;">${watchCount}x</strong></span>
+                    <button onclick="removeRewatchCount()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.8rem; text-decoration: underline; padding: 0.2rem 0.4rem;">Remover contagem</button>
+                </div>
+                ` : ''}
+                ` : ''}
                 <button class="add-btn-fav" id="toggleFavBtn" style="${isFav ? 'background: rgba(243, 156, 18, 0.2); color: #f39c12; border-color: rgba(243, 156, 18, 0.3);' : ''}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -982,12 +1003,77 @@ function savePriorityOrder() {
     });
 }
 
+function startRewatch() {
+    if (!selectedAnimeData) return;
+
+    const anime = selectedAnimeData;
+    const listId = anime._listId;
+    if (!listId) return;
+
+    const currentWatchCount = anime._progress?.watch_count || 1;
+    const newWatchCount = currentWatchCount + 1;
+
+    getDb().then(db => {
+        return db.updateWatchCount(listId, newWatchCount);
+    }).then(() => {
+        return getDb().then(db => db.getUserList());
+    }).then(data => {
+        watchlist = data;
+        updateCounts();
+        closeRewatchModal();
+        closeDetailModal();
+        showToast(`Marcado como ${newWatchCount}x assistido!`);
+        if (currentFilter !== 'search') renderList();
+        else renderHome();
+    }).catch(err => {
+        console.error('Error starting rewatch:', err);
+        showToast('Erro ao iniciar reassisto.', 'error');
+    });
+}
+
+function removeRewatchCount() {
+    if (!selectedAnimeData) return;
+
+    const listId = selectedAnimeData._listId;
+    if (!listId) return;
+
+    getDb().then(db => {
+        return db.updateWatchCount(listId, 1);
+    }).then(() => {
+        return getDb().then(db => db.getUserList());
+    }).then(data => {
+        watchlist = data;
+        updateCounts();
+        closeDetailModal();
+        showToast('Contagem de reassisto removida.');
+        if (currentFilter !== 'search') renderList();
+        else renderHome();
+    }).catch(err => {
+        console.error('Error removing rewatch count:', err);
+        showToast('Erro ao remover contagem.', 'error');
+    });
+}
+
+function openRewatchModal() {
+    if (!selectedAnimeData) return;
+    rewatchModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    trapFocus(rewatchModal);
+}
+
+function closeRewatchModal() {
+    releaseFocusTrap(rewatchModal);
+    rewatchModal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
 function setupPriorityDragAndDrop() {
     const priorityGrid = document.querySelector('.priority-grid');
     if (!priorityGrid) return;
 
     let draggedCard = null;
 
+    // Desktop: HTML5 Drag and Drop API
     priorityGrid.addEventListener('dragstart', (e) => {
         draggedCard = e.target.closest('.media-card');
         if (draggedCard) {
@@ -1055,6 +1141,132 @@ function setupPriorityDragAndDrop() {
         priorityGrid.querySelectorAll('.media-card').forEach(card => {
             card.classList.remove('drag-over');
         });
+    });
+
+    // Mobile: Touch events for drag-and-drop
+    let touchDraggedCard = null;
+    let touchGhost = null;
+    let touchStartY = 0;
+    let touchStartX = 0;
+    let longPressTimer = null;
+    let isDragging = false;
+    let currentTouchTarget = null;
+
+    function getCardUnderTouch(touchX, touchY) {
+        const elements = document.elementsFromPoint(touchX, touchY);
+        return elements.find(el => el.closest('.media-card') && el.closest('.media-card') !== touchDraggedCard)?.closest('.media-card') || null;
+    }
+
+    function finishTouchDrag() {
+        if (touchGhost) {
+            touchGhost.remove();
+            touchGhost = null;
+        }
+        if (touchDraggedCard) {
+            touchDraggedCard.classList.remove('dragging');
+        }
+        priorityGrid.querySelectorAll('.media-card').forEach(card => {
+            card.classList.remove('drag-over');
+        });
+        if (isDragging && touchDraggedCard && currentTouchTarget && currentTouchTarget !== touchDraggedCard) {
+            const cards = [...priorityGrid.querySelectorAll('.media-card')];
+            const draggedIndex = cards.indexOf(touchDraggedCard);
+            const targetIndex = cards.indexOf(currentTouchTarget);
+            if (draggedIndex < targetIndex) {
+                currentTouchTarget.after(touchDraggedCard);
+            } else {
+                currentTouchTarget.before(touchDraggedCard);
+            }
+            const newOrder = [...priorityGrid.querySelectorAll('.media-card')].map(card => {
+                const data = JSON.parse(card.querySelector('.info').dataset.raw);
+                return data.mal_id;
+            });
+            const cat = watchlist[currentCategory];
+            const planos = cat.planos || [];
+            newOrder.forEach((malId, index) => {
+                const item = planos.find(p => p.mal_id?.toString() === malId?.toString());
+                if (item && item._progress) {
+                    item._progress.priority_order = index;
+                }
+            });
+            savePriorityOrder();
+        }
+        touchDraggedCard = null;
+        currentTouchTarget = null;
+        isDragging = false;
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+    }
+
+    priorityGrid.addEventListener('touchstart', (e) => {
+        const card = e.target.closest('.media-card');
+        if (!card) return;
+
+        const touch = e.touches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        touchDraggedCard = card;
+        isDragging = false;
+
+        longPressTimer = setTimeout(() => {
+            isDragging = true;
+            touchDraggedCard.classList.add('dragging');
+
+            touchGhost = touchDraggedCard.cloneNode(true);
+            touchGhost.style.position = 'fixed';
+            touchGhost.style.zIndex = '10000';
+            touchGhost.style.pointerEvents = 'none';
+            touchGhost.style.opacity = '0.85';
+            touchGhost.style.transform = 'scale(1.05) rotate(2deg)';
+            touchGhost.style.width = touchDraggedCard.offsetWidth + 'px';
+            touchGhost.style.boxShadow = '0 8px 24px rgba(0,0,0,0.4)';
+            touchGhost.style.left = (touch.clientX - touchDraggedCard.offsetWidth / 2) + 'px';
+            touchGhost.style.top = (touch.clientY - 40) + 'px';
+            document.body.appendChild(touchGhost);
+        }, 300);
+    }, { passive: true });
+
+    priorityGrid.addEventListener('touchmove', (e) => {
+        if (!touchDraggedCard) return;
+
+        const touch = e.touches[0];
+        const dx = Math.abs(touch.clientX - touchStartX);
+        const dy = Math.abs(touch.clientY - touchStartY);
+
+        if (!isDragging && (dx > 10 || dy > 10) && !longPressTimer) {
+            touchDraggedCard = null;
+            return;
+        }
+
+        if (!isDragging && dx > 10) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+            touchDraggedCard = null;
+            return;
+        }
+
+        if (isDragging) {
+            e.preventDefault();
+            if (touchGhost) {
+                touchGhost.style.left = (touch.clientX - touchDraggedCard.offsetWidth / 2) + 'px';
+                touchGhost.style.top = (touch.clientY - 40) + 'px';
+            }
+
+            const target = getCardUnderTouch(touch.clientX, touch.clientY);
+            if (target !== currentTouchTarget) {
+                if (currentTouchTarget) currentTouchTarget.classList.remove('drag-over');
+                if (target) target.classList.add('drag-over');
+                currentTouchTarget = target;
+            }
+        }
+    }, { passive: false });
+
+    priorityGrid.addEventListener('touchend', () => {
+        finishTouchDrag();
+    });
+
+    priorityGrid.addEventListener('touchcancel', () => {
+        finishTouchDrag();
     });
 }
 
@@ -1280,6 +1492,10 @@ function createCard(anime, showAddButton = false) {
     const statusDot = status && status !== 'all' 
         ? `<div class="status-dot ${status}"></div>` 
         : '';
+
+    const rewatchBadge = (status === 'vistos' && progress && progress.watchCount > 1)
+        ? `<div class="rewatch-badge">${progress.watchCount}x</div>`
+        : '';
     
     let progressBar = '';
     if (progress && progress.totalEpisodes > 0) {
@@ -1300,7 +1516,7 @@ function createCard(anime, showAddButton = false) {
     
     card.innerHTML = `
         <div class="poster-wrapper">
-            ${statusDot ? `<div class="status-indicator">${statusDot}</div>` : ''}
+            ${statusDot ? `<div class="status-indicator">${statusDot}${rewatchBadge}</div>` : ''}
             ${status === 'planos' ? `
                 <button class="start-btn" aria-label="Começar a ver ${displayTitle}" onclick="event.stopPropagation(); startWatching(JSON.parse(this.closest('.media-card').querySelector('.info').dataset.raw))">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -2216,10 +2432,17 @@ statusModal.addEventListener('click', (e) => {
     if (e.target === statusModal) closeStatusModal();
 });
 
+document.getElementById('rewatchCancel').addEventListener('click', closeRewatchModal);
+rewatchModal.addEventListener('click', (e) => {
+    if (e.target === rewatchModal) closeRewatchModal();
+});
+document.getElementById('rewatchConfirm').addEventListener('click', () => startRewatch());
+
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         if (detailModal.classList.contains('active')) closeDetailModal();
         if (statusModal.classList.contains('active')) closeStatusModal();
+        if (rewatchModal.classList.contains('active')) closeRewatchModal();
     }
 });
 
@@ -2259,6 +2482,8 @@ window.markAsVisto = markAsVisto;
 window.toggleFavorite = toggleFavorite;
 window.closeDetailModal = closeDetailModal;
 window.closeStatusModal = closeStatusModal;
+window.openRewatchModal = openRewatchModal;
+window.removeRewatchCount = removeRewatchCount;
 window.updateSeasonEpisodes = updateSeasonEpisodes;
 window.handleFavoriteClick = handleFavoriteClick;
 window.startWatching = startWatching;
