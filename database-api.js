@@ -110,17 +110,6 @@ export async function addToList(anime, categorySlug, progress = null, mediaType 
     const media = await findOrCreateMedia(anime, mediaType);
     const categoryId = await getCategoryId(categorySlug);
 
-    const { data: existing } = await client
-        .from('user_lists')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('media_id', media.id)
-        .single();
-
-    if (existing) {
-        return await updateListCategory(existing.id, categorySlug, progress);
-    }
-
     let progressData;
     if (progress) {
         progressData = {
@@ -142,6 +131,17 @@ export async function addToList(anime, categorySlug, progress = null, mediaType 
 
     if (categorySlug === 'vistos') {
         progressData.episodes_watched = anime.episodes || progressData.total_episodes;
+    }
+
+    const { data: existing } = await client
+        .from('user_lists')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('media_id', media.id)
+        .single();
+
+    if (existing) {
+        return await updateListCategory(existing.id, categorySlug, progressData);
     }
 
     const { data, error } = await client
@@ -173,26 +173,11 @@ export async function removeFromList(listId) {
     if (error) throw error;
 }
 
-export async function updateProgress(listId, episodesWatched, currentSeason = null) {
+export async function updateProgress(listId, newProgress) {
     const user = getUser();
     if (!user) throw new Error('Not authenticated');
 
     const client = await getSupabase();
-
-    const { data: item } = await client
-        .from('user_lists')
-        .select('progress')
-        .eq('id', listId)
-        .eq('user_id', user.id)
-        .single();
-
-    if (!item) throw new Error('Item not found');
-
-    const newProgress = {
-        ...item.progress,
-        episodes_watched: episodesWatched,
-        current_season: currentSeason || item.progress.current_season || 1
-    };
 
     const { error } = await client
         .from('user_lists')
@@ -203,25 +188,11 @@ export async function updateProgress(listId, episodesWatched, currentSeason = nu
     if (error) throw error;
 }
 
-export async function updateFavoriteStatus(listId, isFavorite) {
+export async function updateFavoriteStatus(listId, newProgress) {
     const user = getUser();
     if (!user) throw new Error('Not authenticated');
 
     const client = await getSupabase();
-
-    const { data: item } = await client
-        .from('user_lists')
-        .select('progress')
-        .eq('id', listId)
-        .eq('user_id', user.id)
-        .single();
-
-    if (!item) throw new Error('Item not found');
-
-    const newProgress = {
-        ...item.progress,
-        is_favorite: isFavorite
-    };
 
     const { error } = await client
         .from('user_lists')
@@ -232,26 +203,11 @@ export async function updateFavoriteStatus(listId, isFavorite) {
     if (error) throw error;
 }
 
-export async function updatePriorityStatus(listId, isPriority, priorityOrder = 0) {
+export async function updatePriorityStatus(listId, newProgress) {
     const user = getUser();
     if (!user) throw new Error('Not authenticated');
 
     const client = await getSupabase();
-
-    const { data: item } = await client
-        .from('user_lists')
-        .select('progress')
-        .eq('id', listId)
-        .eq('user_id', user.id)
-        .single();
-
-    if (!item) throw new Error('Item not found');
-
-    const newProgress = {
-        ...item.progress,
-        is_priority: isPriority,
-        priority_order: isPriority ? priorityOrder : undefined
-    };
 
     const { error } = await client
         .from('user_lists')
@@ -271,27 +227,7 @@ export async function updateListCategory(listId, newCategorySlug, progress = nul
 
     const updateData = { category_id: categoryId };
     if (progress) {
-        const { data: existing } = await client
-            .from('user_lists')
-            .select('progress')
-            .eq('id', listId)
-            .eq('user_id', user.id)
-            .single();
-
-        const mergedProgress = {
-            ...(existing?.progress || {}),
-            episodes_watched: progress.episodesWatched || 0,
-            total_episodes: progress.totalEpisodes || 0,
-            current_season: progress.currentSeason || 1,
-            total_seasons: progress.totalSeasons || 1,
-            seasons: progress.seasons || null
-        };
-
-        if (progress.watchCount !== undefined) {
-            mergedProgress.watch_count = progress.watchCount;
-        }
-
-        updateData.progress = mergedProgress;
+        updateData.progress = progress;
     }
 
     const { error } = await client
@@ -303,25 +239,11 @@ export async function updateListCategory(listId, newCategorySlug, progress = nul
     if (error) throw error;
 }
 
-export async function updateWatchCount(listId, watchCount) {
+export async function updateWatchCount(listId, newProgress) {
     const user = getUser();
     if (!user) throw new Error('Not authenticated');
 
     const client = await getSupabase();
-
-    const { data: item } = await client
-        .from('user_lists')
-        .select('progress')
-        .eq('id', listId)
-        .eq('user_id', user.id)
-        .single();
-
-    if (!item) throw new Error('Item not found');
-
-    const newProgress = {
-        ...item.progress,
-        watch_count: watchCount
-    };
 
     const { error } = await client
         .from('user_lists')

@@ -925,18 +925,18 @@ function startWatching(anime) {
     const listId = anime._listId;
     if (!listId) return;
 
-    const progressToSave = {
-        episodesWatched: 0,
-        totalEpisodes: anime.episodes || 0,
-        currentSeason: 1,
-        totalSeasons: anime.seasons?.length || 1,
-        seasons: anime.seasons || null
+    const existingProgress = anime._progress || {};
+    const newProgress = {
+        ...existingProgress,
+        episodes_watched: 0,
+        total_episodes: anime.episodes || existingProgress.total_episodes || 0,
+        current_season: 1,
+        total_seasons: anime.seasons?.length || existingProgress.total_seasons || 1,
+        seasons: anime.seasons || existingProgress.seasons || null
     };
 
     getDb().then(db => {
-        return db.removeFromList(listId);
-    }).then(() => {
-        return getDb().then(db => db.addToList(anime, 'assistindo', progressToSave, currentCategory));
+        return db.updateListCategory(listId, 'assistindo', newProgress);
     }).then(() => {
         return getDb().then(db => db.getUserList());
     }).then(data => {
@@ -975,7 +975,7 @@ function togglePriority(malId) {
     }
 
     getDb().then(db => {
-        return db.updatePriorityStatus(item._listId, newPriority, item._progress.priority_order || 0);
+        return db.updatePriorityStatus(item._listId, { ...item._progress });
     }).then(() => {
         updateCounts();
         showToast(newPriority ? 'Adicionado às prioridades!' : 'Removido das prioridades.');
@@ -995,7 +995,7 @@ function savePriorityOrder() {
 
     const updates = priorityItems.map((item, index) => {
         item._progress.priority_order = index;
-        return getDb().then(db => db.updatePriorityStatus(item._listId, true, index));
+        return getDb().then(db => db.updatePriorityStatus(item._listId, { ...item._progress }));
     });
 
     Promise.all(updates).catch(err => {
@@ -1012,9 +1012,10 @@ function startRewatch() {
 
     const currentWatchCount = anime._progress?.watch_count || 1;
     const newWatchCount = currentWatchCount + 1;
+    const newProgress = { ...anime._progress, watch_count: newWatchCount };
 
     getDb().then(db => {
-        return db.updateWatchCount(listId, newWatchCount);
+        return db.updateWatchCount(listId, newProgress);
     }).then(() => {
         return getDb().then(db => db.getUserList());
     }).then(data => {
@@ -1037,8 +1038,10 @@ function removeRewatchCount() {
     const listId = selectedAnimeData._listId;
     if (!listId) return;
 
+    const newProgress = { ...selectedAnimeData._progress, watch_count: 1 };
+
     getDb().then(db => {
-        return db.updateWatchCount(listId, 1);
+        return db.updateWatchCount(listId, newProgress);
     }).then(() => {
         return getDb().then(db => db.getUserList());
     }).then(data => {
@@ -1317,15 +1320,17 @@ function updateProgress() {
         }
     }
 
+    const newProgress = {
+        ...selectedAnimeData._progress,
+        episodes_watched: currentEpisode,
+        current_season: currentSeason,
+        total_episodes: epsInSeason
+    };
+
     getDb().then(db => {
-        return db.updateProgress(listId, currentEpisode, currentSeason);
+        return db.updateProgress(listId, newProgress);
     }).then(() => {
-        selectedAnimeData._progress = {
-            ...selectedAnimeData._progress,
-            episodes_watched: currentEpisode,
-            current_season: currentSeason,
-            total_episodes: epsInSeason
-        };
+        selectedAnimeData._progress = newProgress;
         updateCounts();
         renderDetailModal(selectedAnimeData);
         showToast('Progresso atualizado!');
@@ -1354,14 +1359,16 @@ function incrementEpisode() {
 
     if (currentEp >= epsInSeason) return;
 
+    const newProgress = {
+        ...currentProgress,
+        episodes_watched: currentEp + 1,
+        total_episodes: epsInSeason
+    };
+
     getDb().then(db => {
-        return db.updateProgress(listId, currentEp + 1, currentSeason);
+        return db.updateProgress(listId, newProgress);
     }).then(() => {
-        selectedAnimeData._progress = {
-            ...selectedAnimeData._progress,
-            episodes_watched: currentEp + 1,
-            total_episodes: epsInSeason
-        };
+        selectedAnimeData._progress = newProgress;
         updateCounts();
         renderDetailModal(selectedAnimeData);
         showToast('Episódio incrementado!');
@@ -1378,14 +1385,17 @@ function markAsVisto() {
     const totalEps = selectedAnimeData.episodes || 1;
     const totalSeasons = seasonsData.length || selectedAnimeData.seasonsCount || selectedAnimeData._progress?.total_seasons || 1;
 
+    const newProgress = {
+        ...selectedAnimeData._progress,
+        episodes_watched: totalEps,
+        total_episodes: totalEps,
+        current_season: totalSeasons,
+        total_seasons: totalSeasons,
+        seasons: seasonsData.length > 0 ? seasonsData : null
+    };
+
     getDb().then(db => {
-        return db.updateListCategory(listId, 'vistos', {
-            episodes_watched: totalEps,
-            total_episodes: totalEps,
-            current_season: totalSeasons,
-            total_seasons: totalSeasons,
-            seasons: seasonsData.length > 0 ? seasonsData : null
-        });
+        return db.updateListCategory(listId, 'vistos', newProgress);
     }).then(() => {
         return getDb().then(db => db.getUserList());
     }).then(data => {
@@ -1419,8 +1429,10 @@ function toggleFavorite() {
         }
     }
 
+    const newProgress = { ...currentProgress, is_favorite: newIsFavorite };
+
     getDb().then(db => {
-        return db.updateFavoriteStatus(listId, newIsFavorite);
+        return db.updateFavoriteStatus(listId, newProgress);
     }).then(() => {
         updateCounts();
         renderList();
