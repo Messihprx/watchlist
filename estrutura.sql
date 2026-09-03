@@ -75,7 +75,8 @@ INSERT INTO public.categories (name, slug, icon, color, sort_order) VALUES
     ('Favoritos', 'favoritos', 'star', '#f39c12', 1),
     ('Vistos', 'vistos', 'check-circle', '#00d9a5', 2),
     ('Plano pra Ver', 'planos', 'bookmark', '#fdcb6e', 3),
-    ('Assistindo', 'assistindo', 'play', '#74b9ff', 4)
+    ('Assistindo', 'assistindo', 'play', '#74b9ff', 4),
+    ('Dropados', 'dropados', 'x-circle', '#e17055', 5)
 ON CONFLICT (slug) DO NOTHING;
 
 -- ============================================

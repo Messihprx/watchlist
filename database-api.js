@@ -44,7 +44,8 @@ async function getCategories() {
             { name: 'Todos', slug: 'all', icon: 'home', color: '#6c5ce7', sort_order: 0 },
             { name: 'Vistos', slug: 'vistos', icon: 'check-circle', color: '#00d9a5', sort_order: 1 },
             { name: 'Plano pra Ver', slug: 'planos', icon: 'bookmark', color: '#fdcb6e', sort_order: 2 },
-            { name: 'Assistindo', slug: 'assistindo', icon: 'play', color: '#74b9ff', sort_order: 3 }
+            { name: 'Assistindo', slug: 'assistindo', icon: 'play', color: '#74b9ff', sort_order: 3 },
+            { name: 'Dropados', slug: 'dropados', icon: 'x-circle', color: '#e17055', sort_order: 4 }
         ]);
         const { data: newData } = await client.from('categories').select('*');
         categoriesCache = newData;
@@ -256,7 +257,7 @@ export async function updateWatchCount(listId, newProgress) {
 
 export async function getUserList() {
     const user = getUser();
-    if (!user) return { anime: { all: [], vistos: [], planos: [], assistindo: [] }, series: { all: [], vistos: [], planos: [], assistindo: [] } };
+    if (!user) return { anime: { all: [], vistos: [], planos: [], assistindo: [], dropados: [] }, series: { all: [], vistos: [], planos: [], assistindo: [], dropados: [] } };
 
     const client = await getSupabase();
 
@@ -295,8 +296,8 @@ export async function getUserList() {
     if (error) throw error;
 
     const result = {
-        anime: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [] },
-        series: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [] }
+        anime: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [], dropados: [] },
+        series: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [], dropados: [] }
     };
 
     for (const item of data || []) {
@@ -331,7 +332,7 @@ export async function getUserList() {
             _categorySlug: catSlug
         };
 
-        if (['vistos', 'favoritos', 'planos', 'assistindo'].includes(catSlug)) {
+        if (['vistos', 'favoritos', 'planos', 'assistindo', 'dropados'].includes(catSlug)) {
             result[mediaType][catSlug].push(animeData);
         } else {
             result[mediaType].all.push(animeData);

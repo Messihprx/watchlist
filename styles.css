@@ -690,6 +690,66 @@ h1, h2, h3 {
     transform: scale(1);
 }
 
+.media-card .drop-btn {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(225, 112, 85, 0.8);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.media-card:hover .drop-btn {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.media-card .drop-btn:hover {
+    background: rgba(225, 112, 85, 1);
+    transform: scale(1.1);
+}
+
+.media-card .continue-btn {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(116, 185, 255, 0.8);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.media-card:hover .continue-btn {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.media-card .continue-btn:hover {
+    background: rgba(116, 185, 255, 1);
+    transform: scale(1.1);
+}
+
 .media-card.dragging {
     opacity: 0.5;
     transform: scale(0.95);
@@ -728,6 +788,7 @@ h1, h2, h3 {
 .media-card .status-dot.favoritos { background: #f39c12; }
 .media-card .status-dot.planos { background: var(--warning); }
 .media-card .status-dot.assistindo { background: var(--info); }
+.media-card .status-dot.dropados { background: #e17055; }
 
 .media-card .rewatch-badge {
     padding: 0.2rem 0.5rem;
@@ -1642,6 +1703,16 @@ h1, h2, h3 {
 
 .add-btn-fav:focus-visible {
     outline: 2px solid #f39c12;
+    outline-offset: 2px;
+}
+
+.drop-btn:focus-visible {
+    outline: 2px solid #e17055;
+    outline-offset: 2px;
+}
+
+.continue-btn:focus-visible {
+    outline: 2px solid #74b9ff;
     outline-offset: 2px;
 }
 

@@ -249,8 +249,8 @@ const API_ORDER = {
 };
 
 const DEFAULT_WATCHLIST = {
-    anime: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [] },
-    series: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [] }
+    anime: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [], dropados: [] },
+    series: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [], dropados: [] }
 };
 
 const FILTER_CONFIG = {
@@ -315,6 +315,16 @@ const FILTER_CONFIG = {
         isListView: true,
         icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>`
     },
+    dropados: {
+        title: 'Dropados',
+        subtitle: 'Itens que você desistiu de assistir',
+        heroTitle: 'Dropados',
+        showHero: true,
+        showSearch: true,
+        searchable: true,
+        isListView: true,
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>`
+    },
     search: {
         title: 'Buscar',
         subtitle: 'Busque novos animes ou séries para adicionar',
@@ -351,7 +361,8 @@ function getFavoritesCount(cat) {
     const allItems = [
         ...(cat.vistos || []),
         ...(cat.planos || []),
-        ...(cat.assistindo || [])
+        ...(cat.assistindo || []),
+        ...(cat.dropados || [])
     ];
     return allItems.filter(item => item._progress?.is_favorite === true).length;
 }
@@ -363,20 +374,22 @@ function updateCounts() {
     const animeFavoritosCount = getFavoritesCount(animeData);
     const seriesFavoritosCount = getFavoritesCount(seriesData);
 
-    const animeAllCount = animeData.vistos.length + animeData.planos.length + animeData.assistindo.length;
-    const seriesAllCount = seriesData.vistos.length + seriesData.planos.length + seriesData.assistindo.length;
+    const animeAllCount = animeData.vistos.length + animeData.planos.length + animeData.assistindo.length + animeData.dropados.length;
+    const seriesAllCount = seriesData.vistos.length + seriesData.planos.length + seriesData.assistindo.length + seriesData.dropados.length;
 
     document.getElementById('anime-all-count').textContent = animeAllCount;
     document.getElementById('anime-favoritos-count').textContent = animeFavoritosCount;
     document.getElementById('anime-vistos-count').textContent = animeData.vistos.length;
     document.getElementById('anime-planos-count').textContent = animeData.planos.length;
     document.getElementById('anime-assistindo-count').textContent = animeData.assistindo.length;
+    document.getElementById('anime-dropados-count').textContent = animeData.dropados.length;
 
     document.getElementById('series-all-count').textContent = seriesAllCount;
     document.getElementById('series-favoritos-count').textContent = seriesFavoritosCount;
     document.getElementById('series-vistos-count').textContent = seriesData.vistos.length;
     document.getElementById('series-planos-count').textContent = seriesData.planos.length;
     document.getElementById('series-assistindo-count').textContent = seriesData.assistindo.length;
+    document.getElementById('series-dropados-count').textContent = seriesData.dropados.length;
 }
 
 function getStatus(anime) {
@@ -387,6 +400,7 @@ function getStatus(anime) {
     if (cat.vistos?.some(a => a.mal_id?.toString() === id)) return 'vistos';
     if (cat.planos?.some(a => a.mal_id?.toString() === id)) return 'planos';
     if (cat.assistindo?.some(a => a.mal_id?.toString() === id)) return 'assistindo';
+    if (cat.dropados?.some(a => a.mal_id?.toString() === id)) return 'dropados';
     if (cat.all?.some(a => a.mal_id?.toString() === id)) return 'all';
     return null;
 }
@@ -407,7 +421,7 @@ function getProgress(anime) {
     }
     const id = anime.mal_id?.toString();
     const cat = watchlist[currentCategory] || DEFAULT_WATCHLIST[currentCategory];
-    const lists = [cat.vistos, cat.planos, cat.assistindo, cat.all];
+    const lists = [cat.vistos, cat.planos, cat.assistindo, cat.dropados, cat.all];
     for (const list of lists) {
         const found = list.find(a => a.mal_id?.toString() === id);
         if (found) return found.progress || null;
@@ -581,6 +595,8 @@ function renderDetailModal(anime) {
                     </div>
                 </div>
             `;
+        } else if (status === 'dropados') {
+            editProgressHtml = '';
         }
     }
     
@@ -647,6 +663,13 @@ function renderDetailModal(anime) {
                     Marcar como Visto
                 </button>
                 ` : ''}
+                <button class="add-btn-danger" onclick="dropAnime()" style="background: rgba(225, 112, 85, 0.15); color: #e17055; border-color: rgba(225, 112, 85, 0.3);">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="m15 9-6 6M9 9l6 6"/>
+                    </svg>
+                    Dropar
+                </button>
                 <button class="add-btn-danger" onclick="removeFromList()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -664,6 +687,30 @@ function renderDetailModal(anime) {
                         <polygon points="5 3 19 12 5 21 5 3"/>
                     </svg>
                     Começar a assistir
+                </button>
+                <button class="add-btn-fav" id="toggleFavBtn" style="${isFav ? 'background: rgba(243, 156, 18, 0.2); color: #f39c12; border-color: rgba(243, 156, 18, 0.3);' : ''}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    ${isFav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}
+                </button>
+                <button class="add-btn-danger" onclick="removeFromList()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    Remover da lista
+                </button>
+            </div>
+        `;
+    } else if (status === 'dropados') {
+        const isFav = progress?.isFavorite;
+        statusActionsHtml = `
+            <div class="detail-section">
+                <button class="add-btn-primary" onclick="continueWatchingDrop()" style="background: rgba(116, 185, 255, 0.9);">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                    Continuar Assistindo
                 </button>
                 <button class="add-btn-fav" id="toggleFavBtn" style="${isFav ? 'background: rgba(243, 156, 18, 0.2); color: #f39c12; border-color: rgba(243, 156, 18, 0.3);' : ''}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
@@ -952,12 +999,81 @@ function startWatching(anime) {
     });
 }
 
+function dropAnime(anime) {
+    const animeData = anime || selectedAnimeData;
+    if (!animeData) return;
+
+    const listId = animeData._listId;
+    if (!listId) return;
+
+    const seasonSelect = document.getElementById('editProgressSeason');
+    const episodeSelect = document.getElementById('editProgressEpisode');
+    const currentSeason = seasonSelect ? parseInt(seasonSelect.value) : (animeData._progress?.current_season || 1);
+    const currentEpisode = episodeSelect ? parseInt(episodeSelect.value) : (animeData._progress?.episodes_watched || 0);
+
+    const newProgress = {
+        ...animeData._progress,
+        episodes_watched: currentEpisode,
+        current_season: currentSeason,
+        dropped_at_episode: currentEpisode,
+        dropped_at_season: currentSeason
+    };
+
+    getDb().then(db => {
+        return db.updateListCategory(listId, 'dropados', newProgress);
+    }).then(() => {
+        return getDb().then(db => db.getUserList());
+    }).then(data => {
+        watchlist = data;
+        updateCounts();
+        closeDetailModal();
+        showToast('Anime dropado!');
+        if (currentFilter !== 'search') renderList();
+        else renderHome();
+    }).catch(err => {
+        console.error('Error dropping anime:', err);
+        showToast('Erro ao dropar item.', 'error');
+    });
+}
+
+function continueWatchingDrop(anime) {
+    const animeData = anime || selectedAnimeData;
+    if (!animeData) return;
+
+    const listId = animeData._listId;
+    if (!listId) return;
+
+    const newProgress = {
+        ...animeData._progress,
+        episodes_watched: animeData._progress?.dropped_at_episode || 0,
+        current_season: animeData._progress?.dropped_at_season || 1,
+        dropped_at_episode: undefined,
+        dropped_at_season: undefined
+    };
+
+    getDb().then(db => {
+        return db.updateListCategory(listId, 'assistindo', newProgress);
+    }).then(() => {
+        return getDb().then(db => db.getUserList());
+    }).then(data => {
+        watchlist = data;
+        updateCounts();
+        closeDetailModal();
+        showToast('Continuando assistindo!');
+        if (currentFilter !== 'search') renderList();
+        else renderHome();
+    }).catch(err => {
+        console.error('Error continuing watching:', err);
+        showToast('Erro ao retomar item.', 'error');
+    });
+}
+
 function togglePriority(malId) {
     const cat = watchlist[currentCategory];
     if (!cat) return;
 
     let item = null;
-    for (const listKey of ['vistos', 'planos', 'assistindo']) {
+    for (const listKey of ['vistos', 'planos', 'assistindo', 'dropados']) {
         item = cat[listKey]?.find(a => a.mal_id?.toString() === malId?.toString());
         if (item) break;
     }
@@ -1419,7 +1535,7 @@ function toggleFavorite() {
 
     const cat = watchlist[currentCategory];
     if (cat) {
-        for (const listKey of ['vistos', 'planos', 'assistindo']) {
+        for (const listKey of ['vistos', 'planos', 'assistindo', 'dropados']) {
             const item = cat[listKey]?.find(a => a._listId === listId);
             if (item) {
                 if (!item._progress) item._progress = {};
@@ -1541,7 +1657,22 @@ function createCard(anime, showAddButton = false) {
                     </svg>
                 </button>
             ` : ''}
-            ${(status === 'vistos' || status === 'assistindo' || progress?.isFavorite) ? `
+            ${status === 'assistindo' ? `
+                <button class="drop-btn" aria-label="Dropar ${displayTitle}" onclick="event.stopPropagation(); dropAnime(JSON.parse(this.closest('.media-card').querySelector('.info').dataset.raw))">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="m15 9-6 6M9 9l6 6"/>
+                    </svg>
+                </button>
+            ` : ''}
+            ${status === 'dropados' ? `
+                <button class="continue-btn" aria-label="Continuar assistindo ${displayTitle}" onclick="event.stopPropagation(); continueWatchingDrop(JSON.parse(this.closest('.media-card').querySelector('.info').dataset.raw))">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                </button>
+            ` : ''}
+            ${(status === 'vistos' || status === 'assistindo' || status === 'dropados' || progress?.isFavorite) ? `
                 <button class="favorite-btn ${progress?.isFavorite ? 'active' : ''}" data-mal="${anime.mal_id}" aria-label="Favoritar ${displayTitle}" onclick="event.stopPropagation(); handleFavoriteClick('${anime.mal_id}')">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${progress?.isFavorite ? '#f39c12' : 'none'}" stroke="#f39c12" stroke-width="2">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -1653,14 +1784,16 @@ function renderHome() {
     const animeVistos = animeData.vistos.length;
     const animePlanos = animeData.planos.length;
     const animeAssistindo = animeData.assistindo.length;
+    const animeDropados = animeData.dropados.length;
     const animeFavs = getFavoritesCount(animeData);
-    const animeTotal = animeVistos + animePlanos + animeAssistindo;
+    const animeTotal = animeVistos + animePlanos + animeAssistindo + animeDropados;
 
     const seriesVistos = seriesData.vistos.length;
     const seriesPlanos = seriesData.planos.length;
     const seriesAssistindo = seriesData.assistindo.length;
+    const seriesDropados = seriesData.dropados.length;
     const seriesFavs = getFavoritesCount(seriesData);
-    const seriesTotal = seriesVistos + seriesPlanos + seriesAssistindo;
+    const seriesTotal = seriesVistos + seriesPlanos + seriesAssistindo + seriesDropados;
 
     const grandTotal = animeTotal + seriesTotal;
 
@@ -1745,9 +1878,11 @@ function renderHome() {
             ...(animeData.vistos || []),
             ...(animeData.planos || []),
             ...(animeData.assistindo || []),
+            ...(animeData.dropados || []),
             ...(seriesData.vistos || []),
             ...(seriesData.planos || []),
-            ...(seriesData.assistindo || [])
+            ...(seriesData.assistindo || []),
+            ...(seriesData.dropados || [])
         ].filter(item => item._progress?.is_favorite === true).slice(0, 6);
 
         if (allFavorites.length > 0) {
@@ -1836,9 +1971,11 @@ function collectBannerImages() {
         ...(animeData.vistos || []),
         ...(animeData.planos || []),
         ...(animeData.assistindo || []),
+        ...(animeData.dropados || []),
         ...(seriesData.vistos || []),
         ...(seriesData.planos || []),
-        ...(seriesData.assistindo || [])
+        ...(seriesData.assistindo || []),
+        ...(seriesData.dropados || [])
     ];
 
     const banners = [];
@@ -1931,7 +2068,8 @@ function renderList(filterText = '') {
             const allItems = [
                 ...(cat.vistos || []),
                 ...(cat.planos || []),
-                ...(cat.assistindo || [])
+                ...(cat.assistindo || []),
+                ...(cat.dropados || [])
             ];
             const favoriteItems = allItems.filter(item => item._progress?.is_favorite === true);
 
@@ -1939,7 +2077,8 @@ function renderList(filterText = '') {
                 { key: 'favoritos', label: 'Favoritos', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>', items: favoriteItems },
                 { key: 'vistos', label: 'Vistos', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>', items: cat.vistos || [] },
                 { key: 'planos', label: 'Plano pra Ver', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>', items: cat.planos || [] },
-                { key: 'assistindo', label: 'Assistindo', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>', items: cat.assistindo || [] }
+                { key: 'assistindo', label: 'Assistindo', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>', items: cat.assistindo || [] },
+                { key: 'dropados', label: 'Dropados', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>', items: cat.dropados || [] }
             ];
             
             sections.forEach(section => {
@@ -2034,7 +2173,8 @@ function renderList(filterText = '') {
                 favoritos: { title: 'Nenhum favorito', desc: 'Marque animes como favoritos' },
                 vistos: { title: 'Nenhum anime visto', desc: 'Marque animes como vistos' },
                 planos: { title: 'Lista de planos vazia', desc: 'Adicione animes que quer assistir' },
-                assistindo: { title: 'Nenhum anime assistindo', desc: 'Marque animes que está assistindo' }
+                assistindo: { title: 'Nenhum anime assistindo', desc: 'Marque animes que está assistindo' },
+                dropados: { title: 'Nenhum anime dropado', desc: 'Animes que você desistiu de assistir aparecerão aqui' }
             };
             
             if (filterText) {
@@ -2223,7 +2363,8 @@ function showResults(animes, source) {
         ...(cat.favoritos || []).map(a => a.mal_id?.toString()),
         ...(cat.vistos || []).map(a => a.mal_id?.toString()),
         ...(cat.planos || []).map(a => a.mal_id?.toString()),
-        ...(cat.assistindo || []).map(a => a.mal_id?.toString())
+        ...(cat.assistindo || []).map(a => a.mal_id?.toString()),
+        ...(cat.dropados || []).map(a => a.mal_id?.toString())
     ]);
     
     const filteredAnimes = animes.filter(anime => !savedIds.has(anime.mal_id?.toString()));
@@ -2500,13 +2641,15 @@ window.updateSeasonEpisodes = updateSeasonEpisodes;
 window.handleFavoriteClick = handleFavoriteClick;
 window.startWatching = startWatching;
 window.togglePriority = togglePriority;
+window.dropAnime = dropAnime;
+window.continueWatchingDrop = continueWatchingDrop;
 
 function handleFavoriteClick(malId) {
     const cat = watchlist[currentCategory];
     if (!cat) return;
 
     let animeToToggle = null;
-    const listsToSearch = ['vistos', 'planos', 'assistindo'];
+    const listsToSearch = ['vistos', 'planos', 'assistindo', 'dropados'];
 
     for (const listKey of listsToSearch) {
         animeToToggle = cat[listKey]?.find(a => a.mal_id?.toString() === malId?.toString());
