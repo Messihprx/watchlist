@@ -65,6 +65,7 @@ export async function findOrCreateMedia(anime, mediaType = 'anime') {
     const client = await getSupabase();
     const sourceApi = anime.source || 'jikan';
     const malId = anime.mal_id;
+    const normalizedType = mediaType === 'movies' ? 'movie' : mediaType;
 
     const existingImages = anime.images || {};
     const imagesWithBackdrop = existingImages.backdrop ? existingImages : 
@@ -76,7 +77,7 @@ export async function findOrCreateMedia(anime, mediaType = 'anime') {
         title_english: anime.titleEnglish || null,
         title_japanese: anime.titleJapanese || null,
         images: imagesWithBackdrop,
-        type: mediaType,
+        type: normalizedType,
         episodes: anime.seasonsCount || anime.episodes || null,
         status: anime.status || null,
         season: anime.season || null,
@@ -257,7 +258,7 @@ export async function updateWatchCount(listId, newProgress) {
 
 export async function getUserList() {
     const user = getUser();
-    if (!user) return { anime: { all: [], vistos: [], planos: [], assistindo: [], dropados: [] }, series: { all: [], vistos: [], planos: [], assistindo: [], dropados: [] } };
+    if (!user) return { anime: { all: [], vistos: [], planos: [], assistindo: [], dropados: [] }, series: { all: [], vistos: [], planos: [], assistindo: [], dropados: [] }, movies: { all: [], vistos: [], planos: [], assistindo: [], dropados: [] } };
 
     const client = await getSupabase();
 
@@ -297,7 +298,8 @@ export async function getUserList() {
 
     const result = {
         anime: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [], dropados: [] },
-        series: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [], dropados: [] }
+        series: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [], dropados: [] },
+        movies: { all: [], favoritos: [], vistos: [], planos: [], assistindo: [], dropados: [] }
     };
 
     for (const item of data || []) {
@@ -305,7 +307,8 @@ export async function getUserList() {
 
         const media = item.media;
         const catSlug = item.category.slug;
-        const mediaType = (media.type || 'anime').toLowerCase() === 'anime' ? 'anime' : 'series';
+        const rawType = (media.type || 'anime').toLowerCase();
+        const mediaType = rawType === 'anime' ? 'anime' : (rawType === 'movie' ? 'movies' : 'series');
 
         const animeData = {
             mal_id: media.mal_id,
